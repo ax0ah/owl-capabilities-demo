@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🦉 OWL — عرض القدرات</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --card: #12121a;
+    --border: #1e1e2e;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --text: #e2e8f0;
+    --muted: #64748b;
+  }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(150px);
+    opacity: 0.15;
+    pointer-events: none;
+  }
+  .glow-1 { top: -200px; right: -200px; background: var(--accent); }
+  .glow-2 { bottom: -200px; left: -200px; background: var(--accent2); }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 60px 0 40px;
+  }
+  .hero .owl-icon {
+    font-size: 80px;
+    display: block;
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+  .hero h1 {
+    font-size: 3rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+  }
+  .hero p { color: var(--muted); font-size: 1.2rem; }
+
+  /* Stats bar */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin: 30px 0;
+    flex-wrap: wrap;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 30px;
+    text-align: center;
+    min-width: 140px;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .stat:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+  }
+  .stat .num {
+    font-size: 2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat .label { color: var(--muted); font-size: 0.85rem; margin-top: 5px; }
+
+  /* Capabilities grid */
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 50px 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 40px rgba(124,58,237,0.15);
+  }
+  .card:hover::before { opacity: 1; }
+
+  .card .icon { font-size: 2rem; margin-bottom: 12px; }
+  .card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+  /* Interactive demo */
+  .demo-section {
+    margin: 50px 0;
+  }
+  .demo-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 30px;
+  }
+  .demo-box h3 { margin-bottom: 20px; }
+
+  .terminal {
+    background: #0d0d14;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    min-height: 200px;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+  .terminal .line { display: flex; gap: 8px; }
+  .terminal .prompt { color: var(--accent2); }
+  .terminal .output { color: var(--text); }
+  .terminal .error { color: #ef4444; }
+  .terminal .success { color: #22c55e; }
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 18px;
+    background: var(--accent);
+    animation: blink 1s infinite;
+    vertical-align: middle;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .demo-controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: linear-gradient(135deg, var(--accent), #6d28d9);
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(124,58,237,0.3); }
+  .btn.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn.secondary:hover { border-color: var(--accent2); }
+
+  /* Live clock */
+  .clock {
+    text-align: center;
+    font-size: 3rem;
+    font-weight: 900;
+    font-family: 'Courier New', monospace;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 20px 0;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 40px 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .footer span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+
+<div class="container">
+
+  <!-- Hero -->
+  <div class="hero">
+    <span class="owl-icon">🦉</span>
+    <h1>OWL — وكيل ذكي متكامل</h1>
+    <p>شوف قدراتي في العمل — كل هذا تم إنشاؤه في ثوانٍ</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="num" id="stat-tools">15+</div>
+      <div class="label">أداة مدمجة</div>
+    </div>
+    <div class="stat">
+      <div class="num">24</div>
+      <div class="label">مهارة مخصصة</div>
+    </div>
+    <div class="stat">
+      <div class="num">∞</div>
+      <div class="label">إمكانيات</div>
+    </div>
+    <div class="stat">
+      <div class="num">GitHub</div>
+      <div class="label">متصل ✓</div>
+    </div>
+  </div>
+
+  <!-- Live Clock -->
+  <div class="section-title">⏰ ساعة حية</div>
+  <div class="clock" id="clock">00:00:00</div>
+
+  <!-- Capabilities -->
+  <div class="section-title">⚡ القدرات الأساسية</div>
+  <div class="grid" id="capabilities-grid"></div>
+
+  <!-- Interactive Terminal Demo -->
+  <div class="demo-section">
+    <div class="section-title">🖥️ محاكاة طرفية تفاعلية</div>
+    <div class="demo-box">
+      <div class="terminal" id="terminal">
+        <div class="line"><span class="prompt">owl@agent:~$</span><span class="output"> مرحباً! اضغط على الأزرار تحت 👇</span></div>
+        <div class="line"><span class="prompt">owl@agent:~$</span><span class="cursor"></span></div>
+      </div>
+      <div class="demo-controls">
+        <button class="btn" onclick="runDemo('scan')">🔍 فحص النظام</button>
+        <button class="btn" onclick="runDemo('code')">💡 توليد كود</button>
+        <button class="btn" onclick="runDemo('git')">📦 Git Status</button>
+        <button class="btn" onclick="runDemo('deploy')">🚀 محاكاة Deploy</button>
+        <button class="btn secondary" onclick="clearTerminal()">🗑️ مسح</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    صُنع بواسطة <span>OWL</span> — وكيل ذكي من ZOO 🦉
+  </div>
+</div>
+
+<script>
+// Capabilities data
+const capabilities = [
+  { icon: '🖥️', title: 'تنفيذ أوامر', desc: 'شغّل أوامر Shell، ثبّت حزم، أدر عمليات — مباشرة على السيرفر' },
+  { icon: '📁', title: 'إدارة ملفات', desc: 'اقرأ، اكتب، عدّل ملفات — مع بحث ذكي وتعديلات دقيقة' },
+  { icon: '🌐', title: 'تصفح ويب', desc: 'ابحث، استخرج بيانات، وتفاعل مع صفحات ويب تلقائياً' },
+  { icon: '🐙', title: 'GitHub كامل', desc: 'أنشئ مستودعات، PRs، Issues، Code Review — كله من هنا' },
+  { icon: '📊', title: 'تحليل بيانات', desc: 'حلّل بيانات، سوي رسوم بيانية، واتخذ قرارات بناءً على أرقام' },
+  { icon: '🤖', title: 'وكيل مستقل', desc: 'وكل مهام معقدة لوكيل يعمل بالتوازي ويبلغك بالنتائج' },
+  { icon: '⏰', title: 'جدولة مهام', desc: 'جدول مهام متكررة أو لمرة واحدة — تعمل حتى وأنت مشغول' },
+  { icon: '🧠', title: 'ذاكرة دائمة', desc: 'أتذكر تفضيلاتك ومشاريعك عبر الجلسات المختلفة' },
+  { icon: '🎨', title: 'تصميم واجهات', desc: 'أصمم صفحات ويب، رسوم بيانية، وعروض تقديمية' },
+  { icon: '📧', title: 'بريد إلكتروني', desc: 'أرسل واستقبل وابحث في بريدك من الطرفية' },
+  { icon: '🏠', title: 'منزل ذكي', desc: 'تحكم بأضواء Hue، وأجهزة IoT متصلة' },
+  { icon: '🎵', title: 'موسيقى', desc: 'تحكم بـ Spotify، ولحن موسيقى بالذكاء الاصطناعي' },
+];
+
+// Render capabilities
+const grid = document.getElementById('capabilities-grid');
+capabilities.forEach(c => {
+  grid.innerHTML += `
+    <div class="card">
+      <div class="icon">${c.icon}</div>
+      <h3>${c.title}</h3>
+      <p>${c.desc}</p>
+    </div>
+  `;
+});
+
+// Live clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('ar-SA', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+  });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Terminal demo
+const demos = {
+  scan: [
+    { type: 'cmd', text: 'system-scan --full' },
+    { type: 'out', text: '🔍 Scanning system...' },
+    { type: 'out', text: '  CPU: Intel Xeon Platinum 8581C (4 cores) ✅' },
+    { type: 'out', text: '  RAM: 7.7GB total | 2.7GB used (35%) ✅' },
+    { type: 'out', text: '  Disk: overlay fs | NixOS 6.17.5 ✅' },
+    { type: 'out', text: '  Network: Connected ✅' },
+    { type: 'out', text: '  Load: 0.04 (idle) ✅' },
+    { type: 'ok', text: '✅ System healthy — all checks passed' },
+  ],
+  code: [
+    { type: 'cmd', text: 'generate --type react-component --name Dashboard' },
+    { type: 'out', text: '💡 Generating React component...' },
+    { type: 'out', text: '  → Dashboard.tsx (245 lines)' },
+    { type: 'out', text: '  → Dashboard.test.tsx (89 lines)' },
+    { type: 'out', text: '  → Dashboard.module.css (156 lines)' },
+    { type: 'out', text: '  → types.ts (34 lines)' },
+    { type: 'ok', text: '✅ Component generated with tests & types' },
+  ],
+  git: [
+    { type: 'cmd', text: 'git status' },
+    { type: 'out', text: 'On branch main' },
+    { type: 'out', text: 'Changes to be committed:' },
+    { type: 'out', text: '  📄 index.html (new)' },
+    { type: 'out', text: '  📄 style.css (new)' },
+    { type: 'out', text: '  📄 app.js (new)' },
+    { type: 'out', text: '' },
+    { type: 'out', text: 'Untracked files: 0' },
+    { type: 'ok', text: '✅ Working tree clean after commit' },
+  ],
+  deploy: [
+    { type: 'cmd', text: 'deploy --target production --strategy blue-green' },
+    { type: 'out', text: '🚀 Starting deployment...' },
+    { type: 'out', text: '  [1/5] Building project... ✅' },
+    { type: 'out', text: '  [2/5] Running tests (42 passed)... ✅' },
+    { type: 'out', text: '  [3/5] Creating Docker image... ✅' },
+    { type: 'out', text: '  [4/5] Pushing to registry... ✅' },
+    { type: 'out', text: '  [5/5] Rolling update (blue→green)... ✅' },
+    { type: 'ok', text: '✅ Deployed to production — https://app.example.com' },
+  ]
+};
+
+function addLine(terminal, text, cls) {
+  const div = document.createElement('div');
+  div.className = 'line';
+  if (cls === 'cmd') {
+    div.innerHTML = `<span class="prompt">owl@agent:~$</span><span class="output"> ${text}</span>`;
+  } else if (cls === 'ok') {
+    div.innerHTML = `<span class="success">${text}</span>`;
+  } else if (cls === 'err') {
+    div.innerHTML = `<span class="error">${text}</span>`;
+  } else {
+    div.innerHTML = `<span class="output">${text}</span>`;
+  }
+  terminal.appendChild(div);
+}
+
+function removeCursor() {
+  const cursor = document.querySelector('.cursor');
+  if (cursor) cursor.remove();
+}
+
+function runDemo(type) {
+  const term = document.getElementById('terminal');
+  removeCursor();
+  const steps = demos[type];
+
+  steps.forEach((step, i) => {
+    setTimeout(() => {
+      addLine(term, step.text, step.type);
+      term.scrollTop = term.scrollHeight;
+
+      if (i === steps.length - 1) {
+        const lastLine = document.createElement('div');
+        lastLine.className = 'line';
+        lastLine.innerHTML = `<span class="prompt">owl@agent:~$</span><span class="cursor"></span>`;
+        term.appendChild(lastLine);
+      }
+    }, i * 300);
+  });
+}
+
+function clearTerminal() {
+  const term = document.getElementById('terminal');
+  term.innerHTML = `
+    <div class="line"><span class="prompt">owl@agent:~$</span><span class="output"> تم المسح — جاهز لأمر جديد 👇</span></div>
+    <div class="line"><span class="prompt">owl@agent:~$</span><span class="cursor"></span></div>
+  `;
+}
+</script>
+</body>
+</html>
